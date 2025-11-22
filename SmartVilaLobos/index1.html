@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="pt-BR" ng-app="SmartCityApp">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SMARTVILLALOBOS SITE</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    
+    <style>
+        /* Estilos base (Inferidos e Unificados de codigo3.txt e complementares) */
+        :root {
+            --primary-color: #6a0dad; /* Púrpura */
+            --secondary-color: #9b59b6;
+            --background-color: #f4f7f6;
+            --header-color: #34495e; /* Cinza escuro */
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: var(--background-color);
+            padding-top: 70px; /* Espaço para o fixed navbar */
+        }
+
+        /* Header e Navbar Unificados */
+        .header, .navbar {
+            background-color: var(--header-color) !important;
+            color: white;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+        }
+
+        .auth-buttons button {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            margin: 0 5px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .auth-buttons button:hover {
+            background: var(--secondary-color);
+        }
+
+        /* Container Principal */
+        .main-content {
+            padding: 30px 15px;
+        }
+
+        /* Filtros (De codigo1.txt/codigo2.txt) */
+        .filter-buttons {
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        /* Cards (De codigo3.txt) */
+        #slides-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .card-custom {
+            width: 100%;
+            max-width: 350px;
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+            transition: transform 0.3s, box-shadow 0.3s;
+            background: white;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+        
+        .card-custom:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .card-custom img {
+            max-height: 200px;
+            object-fit: cover;
+            width: 100%;
+        }
+
+        .card-title-custom {
+            color: var(--primary-color);
+            font-weight: bold;
+        }
+
+        /* Modais (De codigo3.txt) */
+        .modal {
+            display: none; /* Hidden by default */
+            position: fixed;
+            z-index: 1050;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.4);
+        }
+
+        .modal-content {
+            background-color: #fefefe;
+            margin: 15% auto;
+            padding: 20px;
+            border: 1px solid #888;
+            width: 80%;
+            max-width: 400px;
+            border-radius: 10px;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .close:hover, .close:focus {
+            color: #000;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        /* Dashboard */
+        #dashboard-section {
+            padding: 40px 0;
+            background: #ecf0f1;
+            display: none; /* Hidden until login */
+        }
+        #map {
+            height: 300px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body ng-controller="MainController">
+    <nav class="navbar navbar-expand-lg navbar-dark position-fixed w-100">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="#">
+                <i class="fas fa-city me-2"></i>SMARTVilaLobos
+            </a>
+            <div class="auth-buttons ms-auto d-flex">
+                <button id="loginBtn">Login</button>
+                <button id="registerBtn">Registrar</button>
+                <button id="dashboardBtn" style="display:none;">Dashboard</button>
+            </div>
+        </div>
+    </nav>
+    
+    <div id="loginModal" class="modal">
+        <div class="modal-content">
+            <span class="close" id="closeLogin">&times;</span>
+            <h2>Login</h2>
+            <form id="loginForm">
+                <input type="email" id="loginEmail" class="form-control mb-3" placeholder="Email" required>
+                <input type="password" id="loginPassword" class="form-control mb-3" placeholder="Senha" required>
+                <button type="submit" class="btn w-100" style="background: var(--primary-color); color: white;">Entrar</button>
+            </form>
+        </div>
+    </div>
+    
+    <div id="registerModal" class="modal">
+        <div class="modal-content">
+            <span class="close" id="closeRegister">&times;</span>
+            <h2>Registrar</h2>
+            <form id="registerForm">
+                <input type="text" id="registerName" class="form-control mb-3" placeholder="Nome" required>
+                <input type="email" id="registerEmail" class="form-control mb-3" placeholder="Email" required>
+                <input type="password" id="registerPassword" class="form-control mb-3" placeholder="Senha" required>
+                <button type="submit" class="btn w-100" style="background: var(--primary-color); color: white;">Registrar</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="container main-content">
+        <h1 class="text-center mb-4 text-primary">Cidades Inteligentes em Alto de Pinheiros / Vila Lobos</h1>
+        
+        <div class="filter-buttons">
+            <button class="btn btn-outline-dark me-2 mb-2 filter-btn" data-filter="all" ng-click="filterCards('all')">
+                <i class="fas fa-list me-1"></i>Todos
+            </button>
+            <button class="btn btn-outline-dark me-2 mb-2 filter-btn" data-filter="contexto" ng-click="filterCards('contexto')">
+                <i class="fas fa-map me-1"></i>Contexto
+            </button>
+            <button class="btn btn-outline-dark me-2 mb-2 filter-btn" data-filter="infraestrutura" ng-click="filterCards('infraestrutura')">
+                <i class="fas fa-building me-1"></i>Infraestrutura
+            </button>
+            <button class="btn btn-outline-dark me-2 mb-2 filter-btn" data-filter="tecnologia" ng-click="filterCards('tecnologia')">
+                <i class="fas fa-microchip me-1"></i>Tecnologia
+            </button>
+            <button class="btn btn-outline-dark me-2 mb-2 filter-btn" data-filter="problemas" ng-click="filterCards('problemas')">
+                <i class="fas fa-exclamation-triangle me-1"></i>Problemas
+            </button>
+        </div>
+
+        <section id="landing">
+            <div id="slides-container" class="row">
+                <div class="col-md-4" ng-repeat="card in filteredCards track by $index">
+                    <div class="card-custom">
+                        <img src="https://via.placeholder.com/350x200?text={{card.tag}}" class="card-img-top" alt="{{card.title}}">
+                        <div class="card-body">
+                            <h5 class="card-title-custom">{{card.title}}</h5>
+                            <p class="card-text">{{card.text}}</p>
+                            <span class="badge bg-primary">{{card.tag}}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <section id="dashboard-section" class="text-center" ng-show="isLoggedIn">
+        <div class="container">
+            <h2 class="mb-4 text-primary">Dashboard de Monitoramento (SMARTVILALOBOS)</h2>
+            <div class="row">
+                <div class="col-md-6 mb-4">
+                    <div id="map"></div>
+                    <p class="mt-2 text-secondary">Localização: Parque Villa-Lobos (Lat: -23.545, Lon: -46.733)</p>
+                </div>
+                <div class="col-md-6 mb-4">
+                    <canvas id="iotChart"></canvas>
+                    <p class="mt-2 text-secondary">Evolução do Conceito de Smart Cities ao longo do tempo.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="text-center text-white-50 mt-5 py-4" style="background-color: var(--header-color);">
+        <div class="container">
+            <p>&copy; 2024 Projeto Cidades Inteligentes. Apresentação acadêmica unificada.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
+    
+    <script>
+        // --- 1. JSON Data (Embedded as a JavaScript Object) ---
+        // Dados extraídos e unificados do PDF e dos códigos fonte.
+        const SMART_DATA = {
+            cards: [
+                { title: 'Smart Cities - Anos 80', text: 'Uso de tecnologias para tornar serviços críticos (administração, transporte) mais inteligentes e eficientes.', tag: 'contexto', year: 1988 },
+                { title: 'Cidades Esponja - Anos 90', text: 'Conceito de cidade sensível à água, com capacidade de deter, limpar e infiltrar águas usando soluções baseadas na natureza.', tag: 'infraestrutura', year: 1990 },
+                { title: 'Infraestrutura Verde - Anos 2000', text: 'Solução ambiental, econômica e social que integra a natureza na cidade (vegetação permeável) para prevenir enchentes e melhorar o microclima.', tag: 'infraestrutura', year: 2001 },
+                { title: 'Tecnologia e Inovação - Hoje', text: 'Uso de ferramentas e processos (IA, Realidade Aumentada, Blockchain) para desenvolver produtos/serviços e gerar valor adicional.', tag: 'tecnologia', year: 2024 },
+                { title: 'Poluição do Ar', text: 'Problema em Alto de Pinheiros devido a emissões de veículos nas vias adjacentes, afetando a qualidade do ar e a fauna do parque.', tag: 'problemas', year: null },
+                { title: 'Inundação e Enchentes', text: 'Problemas periódicos causados por chuvas na capital, afetando corredores como a Marginal Pinheiros.', tag: 'problemas', year: null }
+            ],
+            dashboard: {
+                map_coords: [-23.545, -46.733], // Parque Villa Lobos
+                chart_data: [20, 22, 24, 25] // Exemplo de dados IoT
+            }
+        };
+
+        // --- 2. AngularJS Initialization (ng-app="SmartCityApp") ---
+        const app = angular.module('SmartCityApp', []);
+        
+        app.controller('MainController', function($scope) {
+            $scope.cards = SMART_DATA.cards;
+            $scope.filteredCards = $scope.cards;
+            $scope.isLoggedIn = false; // Estado de login
+
+            $scope.filterCards = function(tag) {
+                if (tag === 'all') {
+                    $scope.filteredCards = $scope.cards;
+                } else if (tag === 'problemas') {
+                    $scope.filteredCards = $scope.cards.filter(card => card.tag === 'problemas');
+                } else if (tag === 'contexto') {
+                    $scope.filteredCards = $scope.cards.filter(card => card.tag === 'contexto');
+                } else if (tag === 'infraestrutura') {
+                    $scope.filteredCards = $scope.cards.filter(card => card.tag === 'infraestrutura');
+                } else if (tag === 'tecnologia') {
+                    $scope.filteredCards = $scope.cards.filter(card => card.tag === 'tecnologia');
+                }
+            };
+        });
+
+        // --- 3. JavaScript Concatenado (Vanilla JS / Lógica DOM) ---
+
+        // Elementos DOM
+        const loginBtn = document.getElementById('loginBtn');
+        const registerBtn = document.getElementById('registerBtn');
+        const dashboardBtn = document.getElementById('dashboardBtn');
+        const loginModal = document.getElementById('loginModal');
+        const registerModal = document.getElementById('registerModal');
+        const closeLogin = document.getElementById('closeLogin');
+        const closeRegister = document.getElementById('closeRegister');
+        const loginForm = document.getElementById('loginForm');
+        const dashboardSection = document.getElementById('dashboard-section');
+
+        // Funções para Modais (De codigo3.txt)
+        loginBtn.onclick = () => loginModal.style.display = 'block';
+        registerBtn.onclick = () => registerModal.style.display = 'block';
+        closeLogin.onclick = () => loginModal.style.display = 'none';
+        closeRegister.onclick = () => registerModal.style.display = 'none';
+        window.onclick = (event) => {
+            if (event.target == loginModal) loginModal.style.display = 'none';
+            if (event.target == registerModal) registerModal.style.display = 'none';
+        };
+
+        // Lógica de Autenticação (Simulada)
+        loginForm.onsubmit = (e) => {
+            e.preventDefault();
+            // Simulação de login bem-sucedido
+            loginModal.style.display = 'none';
+            loginBtn.style.display = 'none';
+            registerBtn.style.display = 'none';
+            dashboardBtn.style.display = 'block';
+
+            // Atualiza o escopo do AngularJS para mostrar o dashboard
+            const scope = angular.element(dashboardSection).scope();
+            scope.$apply(() => {
+                scope.isLoggedIn = true;
+            });
+            
+            // Inicializa o Dashboard
+            initDashboard();
+        };
+
+        // Inicialização do Dashboard (De codigo3.txt)
+        function initDashboard() {
+            // Mapa Leaflet
+            const map = L.map('map').setView(SMART_DATA.dashboard.map_coords, 13);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+            L.marker(SMART_DATA.dashboard.map_coords).addTo(map).bindPopup('Parque Vila Lobos / Alto de Pinheiros');
+
+            // Gráfico Chart.js
+            const ctx = document.getElementById('iotChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['80s', '90s', '2000s', 'Hoje'],
+                    datasets: [{ 
+                        label: 'Evolução Conceitual', 
+                        data: SMART_DATA.dashboard.chart_data, 
+                        borderColor: 'var(--primary-color)',
+                        backgroundColor: 'rgba(106, 13, 173, 0.1)',
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: { beginAtZero: true }
+                    }
+                }
+            });
+        }
+        
+        // Comportamento do Botão Dashboard
+        dashboardBtn.addEventListener('click', () => {
+             // Rola suavemente para a seção do dashboard
+            dashboardSection.scrollIntoView({ behavior: 'smooth' });
+        });
+    </script>
+</body>
+</html>

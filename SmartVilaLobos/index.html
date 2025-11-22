@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SMARTVILALOBOS</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Bibliotecas para Dashboard -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <header class="header">
+        <h1>Cidades Inteligentes no Parque Vila Lobos, São Paulo/SP</h1>
+        <div class="auth-buttons">
+            <button id="loginBtn">Login</button>
+            <button id="registerBtn">Registrar</button>
+            <button id="dashboardBtn" style="display:none;">Dashboard</button>
+        </div>
+    </header>
+    
+    <div class="container">
+        <!-- Modais de Autenticação -->
+        <div id="loginModal" class="modal">
+            <div class="modal-content">
+                <span class="close" id="closeLogin">&times;</span>
+                <h2>Login</h2>
+                <form id="loginForm">
+                    <input type="email" id="loginEmail" placeholder="Email" required>
+                    <input type="password" id="loginPassword" placeholder="Senha" required>
+                    <button type="submit">Entrar</button>
+                </form>
+            </div>
+        </div>
+        
+        <div id="registerModal" class="modal">
+            <div class="modal-content">
+                <span class="close" id="closeRegister">&times;</span>
+                <h2>Registrar</h2>
+                <form id="registerForm">
+                    <input type="text" id="registerName" placeholder="Nome" required>
+                    <input type="email" id="registerEmail" placeholder="Email" required>
+                    <input type="password" id="registerPassword" placeholder="Senha" required>
+                    <button type="submit">Registrar</button>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Landing: Cards -->
+        <section id="landing">
+            <div id="slides-container">
+                <div class="card">
+                    <img src="images/image62.png" alt="Smart Cities - Anos 80">
+                    <div class="card-body">
+                        <h5 class="card-title">Smart Cities - Anos 80</h5>
+                        <p class="card-text">Iniciou conceitos básicos de urbanização inteligente. [doc.txt/PDF]</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <img src="images/image63.png" alt="Cidades Espoja - Anos 90">
+                    <div class="card-body">
+                        <h5 class="card-title">Cidades Espoja - Anos 90</h5>
+                        <p class="card-text">Sistemas de drenagem sustentável. [doc.txt/PDF]</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <img src="images/image64.png" alt="Infraestrutura Verde - Anos 2000">
+                    <div class="card-body">
+                        <h5 class="card-title">Infraestrutura Verde - Anos 2000</h5>
+                        <p class="card-text">Expansão de áreas verdes. [doc.txt/PDF]</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <img src="images/image66.png" alt="Tecnologia e Inovação - Hoje">
+                    <div class="card-body">
+                        <h5 class="card-title">Tecnologia e Inovação - Hoje</h5>
+                        <p class="card-text">IoT para monitoramento. [doc.txt/PDF]</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Grid Diagonal -->
+            <div class="parent">
+                <div class="div1"></div>
+                <div class="div2"></div>
+                <div class="div3"></div>
+                <div class="div4"></div>
+                <div class="div5"></div>
+            </div>
+        </section>
+        
+        <!-- Dashboard -->
+        <section id="dashboard" style="display:none;">
+            <h2>Dashboard Interativo</h2>
+            <div class="dashboard-grid">
+                <div class="dashboard-item">
+                    <h3>Mapa do Parque (MapView)</h3>
+                    <div id="map" style="height: 300px;"></div>
+                </div>
+                <div class="dashboard-item">
+                    <h3>Gráficos IoT (ChartsView)</h3>
+                    <canvas id="iotChart"></canvas>
+                </div>
+                <div class="dashboard-item">
+                    <h3>Alertas (AlertsView)</h3>
+                    <ul id="alertsList">
+                        <li>Alerta: Chuva intensa - Ative drenagem.</li>
+                        <li>Alerta: Energia solar baixa - Verifique painéis.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+    </div>
+    
+    <footer>
+        <button class="scroll-top" id="scrollTopBtn">↑</button>
+    </footer>
+    
+    <script src="./JS/script.js"></script>
+</body>
+</html>
